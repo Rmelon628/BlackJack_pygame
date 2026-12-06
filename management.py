@@ -17,10 +17,6 @@ class MANAGEMENT:
       "chip_score":0
       }
   def add_your_chip(self,amount):
-    if amount<=0:
-      print("1以上のchipを入力していません.")
-
-    def add_your_chip(self,amount):
         if amount <= 0:
             print("1以上のchipを入力していません.")
             return
@@ -52,9 +48,12 @@ class MANAGEMENT:
     else:
       self.your_info["card_score"] = one_card_score
 
-  def add_cards_score(self,card,A_card):
-    self.your_info["cards"].append(card)
-    self.your_info["A"]+=A_card
+  def add_cards_score(self,mark,value):
+    if value != 1:
+      self.your_info["cards"].append((mark,value))
+    else:
+      self.your_info["A"]+=1
+      self.your_info["cards"].append((mark,0))
     self.score_calculation()
     if self.your_info["cards_score"]>21:
       return "out"

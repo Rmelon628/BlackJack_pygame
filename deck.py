@@ -14,5 +14,5 @@ class DRAW:
 
     r.shuffle(self.cards)
   def draw_card(self):
-    DrawCard = self.cards.pop()
-    return DrawCard
+    mark,value = self.cards.pop()
+    return mark,value
