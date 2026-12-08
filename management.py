@@ -14,7 +14,8 @@ class MANAGEMENT:
         "100":0,
         "1000":0
         },
-      "chip_score":0
+      "chip_score":0,
+      "bet_chip":0
       }
   def add_your_chip(self,amount):
         if amount <= 0:
