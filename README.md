@@ -59,10 +59,6 @@
 
 ![勝敗の発表](images/06_result.png)
 
-### ゲーム終了
-
-![ゲーム終了](images/07_end.png)
-
 ## 実行方法
 
 Python 3 が必要です。
