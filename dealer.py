@@ -17,11 +17,14 @@ class DEALER:
   def dealer_turn(self, deck: DRAW):
     while self.get_score() < 17:
       mark,value =deck.draw_card()
-      status = self.mgmt.add_cards_score(mark,value)
+      self.mgmt.add_cards_score(mark,value)
+      status = self.mgmt.is_over()
       if  status == "out":
         break
 
-  def get_score(self) -> int:
+  def get_score(self):
     return self.mgmt.your_info["cards_score"]
 
-
+  def get_initial_card(self,deck: DRAW):
+    mark,value =deck.draw_card()
+    self.mgmt.add_cards_score(mark,value)
