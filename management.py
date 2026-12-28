@@ -18,44 +18,28 @@ class MANAGEMENT:
       "bet_chip":0
       }
   def add_your_chip(self,amount):
-        if amount <= 0:
-            print("1以上のchipを入力していません.")
-            return
-
-        self.your_info["chip_score"] += amount
-        total = self.your_info["chip_score"]
-
-        self.your_info["chip"]["1000"] = total // 1000
-        total %= 1000
-        self.your_info["chip"]["100"] = total // 100
-        total %= 100
-        self.your_info["chip"]["10"] = total // 10
-        total %= 10
-        self.your_info["chip"]["1"] = total
-
-  def score_calculation(self):
-    A_amount = self.your_info["A"]
-    card_score=self.your_info["cards_score"]
-    A_amount -= 1
-    eleven_card_score = A_amount + card_score +11
-    one_card_score = A_amount + card_score +1
-    if eleven_card_score>21 and one_card_score >21:
-      if one_card_score>eleven_card_score:
-        self.your_info["card_score"]=eleven_card_score
-      else:
-        self.your_info["card_score"]=one_card_score
-    elif eleven_card_score > one_card_score:
-      self.your_info["card_score"] = eleven_card_score
-    else:
-      self.your_info["card_score"] = one_card_score
+    self.your_info["chip_score"] += amount
+    total = self.your_info["chip_score"]
+    self.your_info["chip"]["1000"] = total // 1000
+    total %= 1000
+    self.your_info["chip"]["100"] = total // 100
+    total %= 100
+    self.your_info["chip"]["10"] = total // 10
+    total %= 10
+    self.your_info["chip"]["1"] = total
 
   def add_cards_score(self,mark,value):
-    if value != 1:
-      self.your_info["cards"].append((mark,value))
-    else:
-      self.your_info["A"]+=1
-      self.your_info["cards"].append((mark,0))
+    self.your_info["cards"].append((mark,value))
     self.score_calculation()
+
+  def score_calculation(self):
+    values = [min(v,10) for _,v in self.your_info["cards"]]
+    total = sum(values)
+    if 1 in values and total + 10 <= 21:  # Aを11として数える
+      total += 10
+    self.your_info["cards_score"] = total
+  
+  def is_over(self):
     if self.your_info["cards_score"]>21:
       return "out"
     return "safe"
