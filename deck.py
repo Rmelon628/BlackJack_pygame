@@ -3,14 +3,14 @@
 import random as r
 
 class DRAW:
-  def __init__(self):
+  def __init__(self,member):
     marks=['♠', '♥', '♦', '♣']
     self.cards=[]
-
-    for mark in marks:
-      for num in range(1,14):
-        value = min(num,10) # J,Q,Kを10にする
-        self.cards.append((mark,value))
+    for _ in range(member):
+      for mark in marks:
+        for num in range(1,14):
+          value = min(num,10) # J,Q,Kを10にする
+          self.cards.append((mark,value))
 
     r.shuffle(self.cards)
   def draw_card(self):
