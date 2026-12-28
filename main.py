@@ -1,24 +1,32 @@
 # プログラムの開始・メインループ
-from game import GAME
-
 import sys
-import pygame as py
-from pygame.locals import *
 import random as r
+import pygame as py
+
+from game import GAME
 
 homescreen = "assets/game_background.webp"
 background = "assets/homescreen.webp"
 STRAT_button = "assets/START_button.webp"
 setting_button = "assets/setting_button.webp"
-buck_button = "assets/back_button.png"
+W, H = 1920, 1200  # 起動時に実際の画面サイズで上書きする
 
-BlackJackOldMan = "assets/blackjack_oldman.webp"
-quote = "assets/serihu.webp"
 
-onechip ="assets/onechip.webp"
-tenchip ="assets/tenchip.webp"
-hundredchip ="assets/hundredchip.webp"
-thousandchip ="assets/thousandchip.webp"
+def X(v):  # 横1920を基準にした値を、今の画面に合わせる
+    return int(v * W / 1920)
+
+
+def Y(v):  # 縦1200を基準にした値を、今の画面に合わせる
+    return int(v * H / 1200)
+
+CHIPS = [1, 10, 100, 1000]
+WHITE, BLACK = (255, 255, 255), (0, 0, 0)
+
+
+def load(name, size):
+    img = py.image.load(f"assets/{name}").convert_alpha()
+    return py.transform.smoothscale(img, size)
+
 
 def make_setting(sc_width,sc_height,sc_center,screen,setting_text,active_input,error_message):
   blur_rect = py.Rect(sc_center[0]/2,0, sc_width // 2, sc_height)
@@ -85,6 +93,7 @@ def make_setting(sc_width,sc_height,sc_center,screen,setting_text,active_input,e
 
   return input_rects
 
+
 def handle_setting_input(event, setting_text, active_input):
 
     if active_input is None:
@@ -100,27 +109,10 @@ def handle_setting_input(event, setting_text, active_input):
     if event.type == py.TEXTINPUT:
 
         setting_text[active_input] += event.text
-        
 
-def handle_bet_setting_input(event, bet_amount_text, active):
 
-    if active is None:
-        return
-
-    # Backspace
-    if event.type == py.KEYDOWN:
-
-        if event.key == py.K_BACKSPACE:
-            bet_amount_text[active] = bet_amount_text[active][:-1]
-
-    # 文字入力
-    if event.type == py.TEXTINPUT:
-
-        bet_amount_text[active] += event.text
-        
 def check_setting(setting_text,settings,DEFAULT_SETTING):
   error = ""
-
     # プレイヤー名
   name = setting_text["player_name"]
 
@@ -148,423 +140,28 @@ def check_setting(setting_text,settings,DEFAULT_SETTING):
     error = "プレイ数は1プレイ以上5プレイ以下にしてください."
     
   return error
-  
-def player():
-  pass
 
-def dealer():
-  pass
-
-def bet(game):
-  pass
-
-def card_size(screen_width,screen_height):
-  card_x = int(screen_width /16)
-  card_y = int(card_x * 1.4)
-  
-  if(card_y >=screen_height * 3 /8):
-    card_x = int (screen_height * 3 /8 -10)
-    card_y = int (card_x / 1.4)
-    
-  card_sizes = (card_x,card_y)
-  return card_sizes
-
-
-def player_region(screen_width,screen_height): 
-  
-  player_rect = py.Rect(screen_width /4,screen_height / 8 * 5,screen_width /2,screen_height / 8 * 3)
-  
-  return player_rect
-
-def dealer_region(screen_width,screen_height):
-  dealer_rect = py.Rect(screen_width /4,0,screen_width /2,screen_height / 8)
-  
-  return dealer_rect
-
-def dealer_quote_region(screen_width,screen_height,BlackJackOldMan,oldman_quote):
-  BlackjackoldMan = py.image.load(BlackJackOldMan).convert_alpha()
-  OldMan_quote = py.image.load(oldman_quote).convert_alpha()
-      
-  dealer_character_rect = BlackjackoldMan.get_rect(center=(screen_width /2,screen_height / 4 * 3))
-  dealer_quote_rect =OldMan_quote.get_rect(center=(screen_width / 4 * 3,screen_height /  4 * 3))
-  
-  return dealer_character_rect,dealer_quote_rect
-
-
-
-def bet_region(screen,screen_width,screen_height,onechip,tenchip,hundredchip,thousandchip):
-  
-  blur_rect = py.Rect(screen_width * 3/4,0, screen_width * 1/4,screen_height)
-  sub = screen.subsurface(blur_rect).copy()
-  
-  scale_factor = 10
-  small = py.transform.smoothscale(sub,(blur_rect.width// scale_factor,blur_rect.height// scale_factor))
-  blurred = py.transform.smoothscale(small,(blur_rect.width,blur_rect.height))
-  
-  screen.blit(blurred,blur_rect)
-  
-  OneChip = py.image.load(onechip).convert_alpha()
-  TenChip = py.image.load(tenchip).convert_alpha()
-  HundredChip = py.image.load(hundredchip).convert_alpha()
-  ThousandChip = py.image.load(thousandchip).convert_alpha()
-  
-  gap = 60
-  
-  chip_width_scale = screen_width / min(OneChip.get_width(),TenChip.get_width(),HundredChip.get_width(),HundredChip.get_height(),ThousandChip.get_width())
-  chip_height_scale= screen_height / min(OneChip.get_height(),TenChip.get_height(),HundredChip.get_height(),ThousandChip.get_height())
-  
-  OneChip, TenChip, HundredChip, ThousandChip = [
-    py.transform.smoothscale(chip, (chip_width_scale, chip_height_scale))
-    for chip in (OneChip, TenChip, HundredChip, ThousandChip)
-  ]
-  
-  HundredChip_rect = HundredChip.get_rect(center=(screen_width * 7 /8,screen_width /2 +gap))
-  TenChip_rect = TenChip.get_rect(center=(screen_width * 7 /8,screen_height / 2 -gap/2))
-  OneChip_rect = OneChip.get_rect(center=(screen_width * 7 /8,screen_height / 2 -(gap /2 + TenChip_rect.y)))
-  ThousandChip_rect = ThousandChip.get_rect(center=(screen_width * 7 /8,screen_height /2+(gap+HundredChip_rect.y)))
-  
-  WHITE = (255,255,255) 
-  py.draw.rect(screen,WHITE,(screen_width * 3/4,0,screen_width * 1/4,screen_height),width=2,border_radius=15)
-  
-  screen.blit(OneChip,OneChip_rect)
-  screen.blit(TenChip,TenChip_rect)
-  screen.blit(HundredChip,HundredChip_rect)
-  screen.blit(ThousandChip,ThousandChip_rect)
-  
-  return OneChip_rect,TenChip_rect,HundredChip_rect,ThousandChip
-
-def make_card(card_x,card_y,number,kind,screen,SCREEN_WIDTH ,SCREEN_HEIGHT): #位置と大きさとカードの種類(ハートとかスペードとか)
-  card_size_x,card_size_y = card_size(SCREEN_WIDTH,SCREEN_HEIGHT)
-  card_rect = py.Rect(card_x,card_y,card_size_x,card_size_y)
-  
-  WHITE = py.Color(255,255,255)
-  BLACK = py.Color(0,0,0)
-  RED = py.Color(200, 30, 30)
-  
-  py.draw.rect(screen,WHITE,card_rect, border_radius=8)
-  py.draw.rect(screen,BLACK,card_rect,2, border_radius=8)
-  
-  font = py.font.SysFont(None, 35)
-  
-  if number =="1" or number =="A" or kind == "♥" or kind =="♦":
-    number_text = font.render(number, True, RED)
-    kind_text = font.render(kind, True, RED)
-  else:
-    number_text = font.render(number, True, BLACK)
-    kind_text = font.render(kind, True, BLACK)
-    
-  
-  screen.blit(number_text,(card_x + 8, card_y + 5))
-  screen.blit(kind_text,(card_x + 8, card_y + 35)
-    )
-
-def should_put_card(your_info: str,game :GAME,region : py.Rect,screen_width,screen_height):
-  CardSizeX,CardSizeY = card_size(screen_width,screen_height)
-  if your_info =="player":
-    number_sheets = len(game.player.mgmt.your_info["cards"])
-    if number_sheets >6:
-      x,y = region.topleft
-      card_x = x +(number_sheets -1) * CardSizeX
-      card_y = y +CardSizeY
-    else:
-      x,y = region.topleft
-      card_x = x +(number_sheets -1) * CardSizeX
-      card_y = y
-      
-  else: # dealer
-    number_sheets = len(game.dealer.mgmt.your_info["cards"])
-    if number_sheets >6:
-      x,y = region.topleft
-      card_x = x +(number_sheets -1) * CardSizeX
-      card_y = y +CardSizeY
-    else:
-      x,y = region.topleft
-      card_x = x +(number_sheets -1) * CardSizeX
-      card_y = y
-      
-  return card_x,card_y
-
-
-def draw_card(game : GAME,draw_player : str,screen,screen_width,screen_height):
-  player_rect = player_region(screen_width,screen_height)
-  dealer_rect = dealer_region(screen_width,screen_height)
-
-  if (len(game.player.mgmt.your_info["cards"]) ==0) and (len(game.dealer.mgmt.your_info["cards"]) ==0):
-    for _ in range(2):
-      game.player.draw_from(game.deck)
-      kind_player,number_player = game.player.mgmt.your_info["cards"][-1]
-      card_player_x,card_player_y = should_put_card("player",game,player_rect,screen_height,screen_height)
-      make_card(card_player_x,card_player_y,number_player,kind_player,screen,screen_width,screen_height)
-      
-      game.dealer.get_initial_card(game.deck)
-      kind_dealer,number_dealer = game.dealer.mgmt.your_info["cards"][-1]
-      card_dealer_x,card_dealer_y = should_put_card("player",game,player_rect,screen_height,screen_height)
-      make_card(card_dealer_x,card_dealer_y,number_dealer,kind_dealer,screen,screen_width,screen_height)
-  
-    return 0
-
-  else:
-    if draw_player == "player":
-      game.player.draw_from(game.deck)
-      card_x,card_y = should_put_card("player",game,player_rect,screen_height,screen_height)
-      kind,number = game.player.mgmt.your_info["cards"][-1]
-      make_card(card_x,card_y,number,kind,screen,screen_width,screen_height)
-    elif draw_player == "dealer":
-      game.dealer.dealer_turn(game.deck)
-      card_x,card_y = should_put_card("dealer",game,dealer_rect,screen_height,screen_height)
-      kind,number = game.player.mgmt.your_info["cards"][-1]
-      make_card(card_x,card_y,number,kind,screen,screen_width,screen_height)
-
-    return 0
-  
-
-def bet_write(
-    game: GAME,
-    screen,
-    screen_width,
-    OneChip_rect: py.Rect,
-    TenChip_rect: py.Rect,
-    HundredChip_rect: py.Rect,
-    ThousandChip_rect: py.Rect,
-    active: str | None,
-    error_message: str,
-    content_bet_text
-):
-    gap = 30
-    small_gap = 5
-
-    font = py.font.SysFont("meiryo", 30)
-    small_font = py.font.SysFont("meiryo", 20)
-
-    # 決定ボタン
-    bet_decide_button_rect = py.Rect(
-        screen_width * 13 / 16,
-        ThousandChip_rect.bottom + gap,
-        100,
-        30
-    )
-    bet_decide_text = font.render("決定",True,(0,0,0))
-
-    py.draw.rect(screen, (0, 0, 0), bet_decide_button_rect)
-    
-    screen.blit(bet_decide_text,(screen_width * 13 / 16 +50,ThousandChip_rect.bottom + gap + 15))
-
-    # チップ情報
-    chip_data = [
-        (OneChip_rect, "OneChip", "1", "1チップ"),
-        (TenChip_rect, "tenChip", "10", "10チップ"),
-        (HundredChip_rect, "HundredChip", "100", "100チップ"),
-        (ThousandChip_rect, "ThousandChip", "1000", "1000チップ")
-    ]
-
-    input_rects = {}
-
-    for rect, key, chip_name, label in chip_data:
-
-        # 所持チップ数
-        max_chip_amount = game.player.mgmt.your_info["chip"][chip_name]
-
-        # 入力欄のRect
-        block_rect = py.Rect(
-            screen_width * 3 / 4 + gap,
-            rect.bottom + gap,
-            100,
-            30
-        )
-
-        input_rects[key] = block_rect
-
-        # アクティブな入力欄だけ色を変更
-        if active == key:
-            COLOR = (180, 220, 255)
-        else:
-            COLOR = (255, 255, 255)
-
-        py.draw.rect(screen, COLOR, block_rect)
-
-        # 入力した文字
-        value = font.render(
-            content_bet_text[key],
-            True,
-            (0, 0, 0)
-        )
-
-        screen.blit(
-            value,
-            (block_rect.x + 5, block_rect.y)
-        )
-
-        # チップの種類
-        context = font.render(
-            label,
-            True,
-            (255, 255, 255)
-        )
-
-        screen.blit(
-            context,
-            (block_rect.x - 100, block_rect.y)
-        )
-
-        # 所持数
-        amount_text = font.render(
-            str(max_chip_amount),
-            True,
-            (255, 255, 255)
-        )
-
-        screen.blit(
-            amount_text,
-            (block_rect.right + 15, block_rect.y)
-        )
-
-        slash_text = font.render(
-            "/",
-            True,
-            (255, 255, 255)
-        )
-
-        screen.blit(
-            slash_text,
-            (block_rect.right + 75, block_rect.y)
-        )
-
-        # エラーメッセージ
-        if error_message:
-            error = small_font.render(
-                error_message,
-                True,
-                (255, 80, 80)
-            )
-
-            screen.blit(
-                error,
-                (block_rect.x, block_rect.bottom + small_gap)
-            )
-
-    return input_rects, bet_decide_button_rect
-
-      
-def check_bet_content(content_bet_text,DEFAULT_content_bet,game : GAME):
-  error = ""
-
-  try:
-      onechip_amount= int(content_bet_text["OneChip"])
-      if not 0<=onechip_amount<=game.player.mgmt.your_info["chip"]["1"]:
-        raise ValueError
-      
-      content_bet_text["OneChip"] = onechip_amount
-  except ValueError:
-      content_bet_text["OneChip"] = str(DEFAULT_content_bet["OneChip"])
-      
-      error = "1チップの数を現在所持している数にしてください."
-
-  try:
-      tenchip_amount= int(content_bet_text["TenChip"])
-      if not 0<=tenchip_amount<=game.player.mgmt.your_info["chip"]["10"]:
-        raise ValueError
-      
-      content_bet_text["TenChip"] = tenchip_amount
-  except ValueError:
-      content_bet_text["TenChip"] = str(DEFAULT_content_bet["TenChip"])
-      
-      error = "10チップの数を現在所持している数にしてください."
-
-  try:
-      hundredchip_amount= int(content_bet_text["HundredChip"])
-      if not 0<=hundredchip_amount<=game.player.mgmt.your_info["chip"]["100"]:
-        raise ValueError
-      
-      content_bet_text["HundredChip"] = hundredchip_amount
-  except ValueError:
-      content_bet_text["HundredChip"] = str(DEFAULT_content_bet["HundredChip"])
-      
-      error = "100チップの数を現在所持している数にしてください."
-
-  try:
-      thousandchip_amount= int(content_bet_text["ThousandChip"])
-      if not 0<=thousandchip_amount<=game.player.mgmt.your_info["chip"]["1000"]:
-        raise ValueError
-      
-      content_bet_text["ThousandChip"] = thousandchip_amount
-  except ValueError:
-      content_bet_text["ThousandChip"] = str(DEFAULT_content_bet["ThousandChip"])
-      
-      error = "1000チップの数を現在所持している数にしてください."
-      
-    
-  return error
-  
-def bet_decide(game: GAME, content_bet_text, DEFAULT_content_bet):
-
-    # 入力内容を検証
-    error_message = check_bet_content(
-        content_bet_text,
-        DEFAULT_content_bet,
-        game
-    )
-
-    # エラーがあれば終了
-    if error_message:
-        return False, error_message
-
-    # チップを減らす
-    chip_data = {
-        "OneChip": "1",
-        "TenChip": "10",
-        "HundredChip": "100",
-        "ThousandChip": "1000"
-    }
-
-    for key, chip_name in chip_data.items():
-
-        amount = int(content_bet_text[key])
-
-        game.bet(amount,chip_data[chip_name])
-
-    return True, ""
-  
-def result_score_chip(game :GAME):
-  game.settle_round()
-  possible_next_game = game.is_game_over()
-  
-  if possible_next_game:
-    game.next_round()
-    return True
-  
-  return False
 
 def dealer_quote(player_name):
-  LINES_01 =[
-    f"私ようこそ、{player_name}さん。",
-    "私はディーラーです。",
-    "今宵はこのテーブルで、貴方様の駆け引きのお相手を務めさせていただきます。",
-    "カードの巡りは気まぐれなものですが、最後に微笑むのは冷静な判断力のみ……。",
-    "準備はよろしいですか？",
-    f"では、一緒に楽しみましょう、{player_name}さん。"
-  ]
-  LINES_02 = [
-    f"ようこそ、{player_name}さん。",
-      "私はディーラーです。",
-      "長年この卓で数多の勝負を見届けてきましたが、今夜は格別な一戦になりそうですね。",
-      "さあ、チップを賭けて運命のカードを引きましょう。",
-    f"そして，一緒に楽しみましょう、{player_name}さん?"
-  ]
-  LINE_03=[
-    f"ようこそ、{player_name}さん。",
-    "私はディーラーです。"
-    "この卓に座ったからには、運も度胸もすべて試されることになりますぞ。",
-    "……もっとも、貴方様なら心配は無用でしょうがね。"
-    f"では、一緒に楽しみましょう、{player_name}さん。"
-  ]
-  intro_quote = [LINES_01,LINES_02,LINE_03]
-  intro = r.choice(intro_quote)
-
-  main_quote =[
+  intro = r.choice([
+    [f"ようこそ、{player_name}さん。", "私はディーラーです。",
+     "今宵はこのテーブルで、貴方様の駆け引きのお相手を務めさせていただきます。",
+     "カードの巡りは気まぐれなものですが、最後に微笑むのは冷静な判断力のみ……。",
+     "準備はよろしいですか？", f"では、一緒に楽しみましょう、{player_name}さん。"],
+    [f"ようこそ、{player_name}さん。", "私はディーラーです。",
+     "長年この卓で数多の勝負を見届けてきましたが、今夜は格別な一戦になりそうですね。",
+     "さあ、チップを賭けて運命のカードを引きましょう。",
+     f"そして，一緒に楽しみましょう、{player_name}さん?"],
+    [f"ようこそ、{player_name}さん。", "私はディーラーです。",
+     "この卓に座ったからには、運も度胸もすべて試されることになりますぞ。",
+     "……もっとも、貴方様なら心配は無用でしょうがね。",
+     f"では、一緒に楽しみましょう、{player_name}さん。"],
+  ])
+  main_quote = [
     "では次のゲームを開始しますぞ．",
-    "初めにいくらのチップを書けますか？賭ける量を提示してくださいね．",
+    "初めにいくらのチップを賭けますか？賭ける量を提示してくださいね．",
     "では，カードを配りますね．",
-    f"{player_name}の方、カードを引きますか？引く場合，yを引かない場合はnを押してください．"
+    f"{player_name}の方、カードを引きますか？引く場合，yを引かない場合はnを押してください．",
     "結果は...",
     "では私がひきますね。",
     "もう一枚引きましょうか...",
@@ -572,75 +169,13 @@ def dealer_quote(player_name):
     f"私は負けました.お見事です．{player_name}さん.チップを贈答しますね.",
     f"私が勝ちました．次に期待ですぞ.{player_name}さん."
   ]
-  
   result_quote = [
     f"ベットできるお金が無くなってしまいましたね．これで終了としますぞ.{player_name}さん",
     f"これで試合終了です.お見事ですぞ．次のゲームも楽しみましょう!{player_name}さん"
   ]
-  
-  quote =[intro,main_quote,result_quote]
-  
-  return quote
+  return [intro, main_quote, result_quote]
 
-def dealer_quote_write(screen, player_name, dealer_quote_rect: py.Rect, order: int,suborder : int, event, state : dict):
 
-    font = py.font.SysFont("meiryo", 25)
-
-    # 会話データを取得
-    if state["order"] != order:
-
-        quotes = dealer_quote(player_name)
-
-        state["order"] = order
-        state["lines"] = quotes[order][suborder]
-        state["line_index"] = 0
-        state["char_index"] = 0
-        state["last_time"] = py.time.get_ticks()
-        state["finished"] = False
-
-    # 会話終了済み
-    if state["finished"]:
-        return True
-
-    current_time = py.time.get_ticks()
-
-    # 200ミリ秒ごとに1文字表示
-    if (
-        state["char_index"] < len(state["lines"][state["line_index"]])
-        and current_time - state["last_time"] >= 200
-    ):
-        state["char_index"] += 1
-        state["last_time"] = current_time
-
-    # 現在表示する文字列
-    current_text = state["lines"][state["line_index"]][:state["char_index"]]
-
-    # 描画
-    py.draw.rect(screen, (255, 255, 255), dealer_quote_rect)
-
-    text = font.render(current_text, True, (0, 0, 0))
-
-    screen.blit(
-        text,
-        (dealer_quote_rect.x + 10, dealer_quote_rect.y + 10)
-    )
-
-    # すべての文字が表示されたか
-    if state["char_index"] >= len(state["lines"][state["line_index"]]):
-
-        # クリックされたら次のセリフへ
-        if event is not None and event.type == py.MOUSEBUTTONDOWN:
-
-            state["line_index"] += 1
-            state["char_index"] = 0
-            state["last_time"] = current_time
-
-            # セリフがなくなった場合
-            if state["line_index"] >= len(state["lines"]):
-                state["finished"] = True
-                return True
-
-    return False
 def bg_screen(is_started,screen):
 
   SCREEN_WIDTH ,SCREEN_HEIGHT = screen.get_size()
@@ -691,7 +226,7 @@ def bg_screen(is_started,screen):
   hc_rect = hc.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
   bg_rect = bg.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2))
   sb_rect = sb.get_rect(center = (SCREEN_WIDTH // 2 , (5 * SCREEN_HEIGHT // 8)))
-  blur_rect = blur.get_rect(center = (SCREEN_WIDTH // 2 , (7 * SCREEN_HEIGHT // 8)))
+  blur_rect = blur.get_rect(center = (SCREEN_WIDTH // 2 , (6 * SCREEN_HEIGHT // 8)))
   
   current_bg = bg
   current_rect = bg_rect
@@ -703,176 +238,267 @@ def bg_screen(is_started,screen):
   return current_bg,current_rect,sb,sb_rect,blur,blur_rect
 
 
-def main():
-  py.init()
-  py.display.set_caption("blackjack")
-  clock = py.time.Clock()
-  screen = py.display.set_mode((0,0),FULLSCREEN)
-  SCREEN_WIDTH ,SCREEN_HEIGHT = screen.get_size()
-  
-  quote_state = {
-    "order": None,
-    "lines": [],
-    "line_index": 0,
-    "char_index": 0,
-    "last_time": 0,
-    "finished": False
-  }
-  
-  DEFAULT_content_bet ={
-    "OneChip" :0,
-    "TenChip" :0,
-    "HundredChip":0,
-    "ThousandChip":1
-   }
-  
-  content_bet_text= DEFAULT_content_bet.copy()
-  
-  DEFAULT_SETTING = {
-    "player_name":"player",
-    "play_game":3
-  }
-  
-  setting = DEFAULT_SETTING.copy()
-  
-  setting_text = {
-    "player_name":str(setting["player_name"]),
-    "play_game":str(setting["play_game"])
-  }
-  
-  active_input = None
-  error_message = ""
-  input_rects = {}
-  
+class App:
+    def __init__(self):
+        py.init()
+        py.display.set_caption("blackjack")
+        global W, H
+        self.screen = py.display.set_mode((0, 0), py.FULLSCREEN)
+        W, H = self.screen.get_size()
+        self.clock = py.time.Clock()
+        self.font = py.font.SysFont("meiryo", Y(30))
+        self.talk_font = py.font.SysFont("meiryo", H // 30)  # セリフの文字の大きさ
+        self.table = bg_screen(True, self.screen)[:2]
+        img = py.image.load("assets/blackjack_oldman.webp").convert_alpha()
+        scale = min(X(380) / img.get_width(), Y(460) / img.get_height())  # 縦横比を保つ
+        self.oldman = py.transform.smoothscale(img, (int(img.get_width() * scale), int(img.get_height() * scale)))
+        self.talk_font = py.font.SysFont("meiryo", H // 29)
+        self.bubble_rect = py.Rect(int(W * 0.18), int(H * 0.28),
+                                   int(W * 0.64), int(H * 0.69))
+        img = py.image.load("assets/serihu.webp").convert_alpha()
+        img = img.subsurface(img.get_bounding_rect(min_alpha=20))  # 余白を切り取る
+        self.bubble = py.transform.smoothscale(img, self.bubble_rect.size)
+        self.bubble = load("serihu.webp", self.bubble_rect.size)
+        self.back = load("back_button.png", (X(120), X(120)))
+        names = ["onechip", "tenchip", "hundredchip", "thousandchip"]
+        self.chips = [load(f"{n}.png", (X(110), X(110))) for n in names]
+        self.game: GAME  # START後に play() で作る
+        self.reset_table()
 
-  game= GAME(setting["player_name"],setting["play_game"]) #インスタンス化
-  
+    def reset_table(self):
+        self.line, self.shown = "", 0
+        self.bet_text = None          # ベット入力中だけ使う
+        self.active, self.error = 0, ""
+        self.hint = ""
 
-  
-  close_img = py.image.load(buck_button).convert_alpha()
-  
-  close_img = py.transform.smoothscale(close_img,(SCREEN_WIDTH /16,SCREEN_WIDTH /16))
-  
-  close_rect = close_img.get_rect(center=(SCREEN_WIDTH * 3/4,close_img.width))
-  
-  is_started = False
-  is_blur = False
-  
-  running = True
-  current_bg,current_rect,sb,sb_rect,blur,blur_rect = bg_screen(is_started,screen)
-  
-  while running:
+    # ---------- 描画 ----------
+    def text(self, s, pos, color=WHITE):
+        self.screen.blit(self.font.render(str(s), True, color), pos)
 
-      # ① イベント処理
-      for event in py.event.get():
+    def card(self, x, y, mark, value):
+        rect = py.Rect(x, y, X(116), Y(164))
+        py.draw.rect(self.screen, WHITE, rect, border_radius=8)
+        py.draw.rect(self.screen, BLACK, rect, 2, border_radius=8)
+        color = (200, 30, 30) if mark in "♥♦" else BLACK
+        label = {1: "A", 11: "J", 12: "Q", 13: "K"}.get(value, str(value))
+        self.text(label, (x + X(10), y + Y(5)), color)
+        self.text(mark, (x + X(10), y + Y(50)), color)
 
-          if event.type == QUIT:
-              running = False
+    def draw(self):
+        self.screen.fill(BLACK)
+        self.screen.blit(*self.table)
+        self.screen.blit(self.oldman, self.oldman.get_rect(midbottom=(X(240), H - Y(20))))
+        if self.line:
+            box = self.bubble_rect
+            self.screen.blit(self.bubble, box)
+            rows = [""]
+            for ch in self.line[:int(self.shown)]:
+                if self.talk_font.size(rows[-1] + ch)[0] > box.w * 0.76:
+                    rows.append("")
+                rows[-1] += ch
+            for n, row in enumerate(rows):
+                img = self.talk_font.render(row, True, WHITE)
+                self.screen.blit(img, (box.x + box.w * 0.13,box.y + box.h * 0.75 + n * self.talk_font.get_linesize()))
 
-          # キーボード入力
-          elif event.type == KEYDOWN:
+        card_left  = 0.41   # 左端の位置
+        dealer_top = 0.20   # ディーラーのカードの高さ
+        player_top = 0.53   # あなたのカードの高さ
+        step_x     = 0.063  # 横の間隔
+        step_y     = 0.146  # 2段目までの間隔
 
-              if event.key == K_ESCAPE:
-                  running = False
+        for who, top in ((self.game.dealer, dealer_top),(self.game.player, player_top)):
+            cards = who.mgmt.your_info["cards"]
+            for i, (mark, value) in enumerate(cards):
+                x = int(W * (card_left + i % 6 * step_x))
+                y = int(H * (top + i // 6 * step_y))
+                self.card(x, y, mark, value)
+            if cards:
+                self.text(f"合計 {who.get_score()}",
+                          (int(W * (card_left - 0.07)), int(H * (top + 0.05))))
 
-              elif is_blur and (event.key == K_RETURN or active_input == None):
+        py.draw.rect(self.screen, (20, 20, 20), (X(1440), 0, W - X(1440), H))
+        py.draw.rect(self.screen, WHITE, (X(1440), 0, W - X(1440), H), 2, border_radius=15)
+        info = self.game.player.mgmt.your_info
+        self.text(f"所持: {info['chip_score']}  賭け: {info['bet_chip']}", (X(1480), Y(20)))
+        for i, (img, unit) in enumerate(zip(self.chips, CHIPS)):
+            y = Y(80 + i * 205)
+            self.screen.blit(img, (X(1625), y))
+            self.text(f"{unit}チップ", (X(1480), y + Y(135)))
+            if self.bet_text is not None:
+                box = self.box(i)
+                color = (180, 220, 255) if i == self.active else WHITE
+                py.draw.rect(self.screen, color, box)
+                self.text(self.bet_text[i], (box.x + X(8), box.y), BLACK)
+                self.text("枚", (box.right + X(10), box.y))
+        if self.bet_text is not None:
+            py.draw.rect(self.screen, (60, 140, 80), self.decide(), border_radius=8)
+            self.text("決定", (self.decide().x + X(45), self.decide().y + Y(8)))
+            self.text(self.error, (X(1470), Y(1020)), (255, 80, 80))
+        self.text(self.hint, (X(760), Y(800)))
 
-                  error_message = check_setting(
-                      setting_text,
-                      setting,
-                      DEFAULT_SETTING
-                  )
+    def box(self, i):
+        return py.Rect(X(1680), Y(215 + i * 205), X(120), Y(45))
 
-                  active_input = None
-              elif is_blur and (event.key == K_BACKSPACE or event.key == K_DELETE):
-                  error_message = check_setting(
-                    setting_text,
-                    setting,
-                    DEFAULT_SETTING
-                  )
-                  
-                  handle_setting_input(
-                      event,
-                      setting_text,
-                      active_input
-                  )
+    def decide(self):
+        return py.Rect(X(1665), Y(930), X(150), Y(55))
 
-          # 文字入力
-          elif event.type == py.TEXTINPUT and is_blur:
+    # ---------- 共通のループ部品 ----------
+    def events(self):
+        self.clock.tick(60)
+        events = py.event.get()
+        for e in events:
+            if e.type == py.QUIT or (e.type == py.KEYDOWN and e.key == py.K_ESCAPE):
+                py.quit()
+                sys.exit()
+        return events
 
-              handle_setting_input(
-                  event,
-                  setting_text,
-                  active_input
-              )
+    def frame(self):
+        events = self.events()
+        self.draw()
+        py.display.flip()
+        return events
 
-          # マウスクリック
-          elif event.type == py.MOUSEBUTTONDOWN and event.button == 1:
+    def say(self, line):
+        """1文字ずつ表示。クリックで全文表示→もう一度クリックで次へ"""
+        self.line, self.shown = line, 0
+        while True:
+            self.shown = min(len(line), self.shown + 0.3)
+            for e in self.frame():
+                if e.type == py.MOUSEBUTTONDOWN and e.button == 1:
+                    if self.shown < len(line):
+                        self.shown = len(line)
+                    else:
+                        self.line = ""
+                        return
 
-              if not is_started and sb_rect.collidepoint(event.pos) and not is_blur:
+    def wait(self, ms):
+        end = py.time.get_ticks() + ms
+        while py.time.get_ticks() < end:
+            self.frame()
 
-                  is_started = True
+    def place_bet(self):
+        self.bet_text, self.active, self.error = ["0"] * 4, 0, ""
+        while True:
+            for e in self.frame():
+                i = self.active
+                if e.type == py.MOUSEBUTTONDOWN and e.button == 1:
+                    for n in range(4):
+                        if self.box(n).collidepoint(e.pos):
+                            self.active = n
+                    if self.decide().collidepoint(e.pos):
+                        counts = [int(t or 0) for t in self.bet_text]
+                        total = sum(c * u for c, u in zip(counts, CHIPS))
+                        have = self.game.player.mgmt.your_info["chip_score"]
+                        if 1 <= total <= have:
+                            for c, u in zip(counts, CHIPS):
+                                self.game.bet(c, str(u))
+                            self.bet_text = None
+                            return
+                        self.error = f"合計1～{have}で賭けてください"
+                elif e.type == py.KEYDOWN and e.key == py.K_BACKSPACE:
+                    self.bet_text[i] = self.bet_text[i][:-1]
+                elif e.type == py.TEXTINPUT and e.text.isdecimal():
+                    self.bet_text[i] = str(int(self.bet_text[i] + e.text))[:5]
 
-                  current_bg,current_rect,sb,sb_rect,blur,blur_rect = bg_screen(
-                      is_started,screen
-                  )
+    def ask_hit(self):
+        self.hint = "y: 引く ／ n: 引かない"
+        while True:
+            for e in self.frame():
+                if e.type == py.KEYDOWN and e.key in (py.K_y, py.K_n):
+                    self.hint = ""
+                    return e.key == py.K_y
 
-              elif not is_blur and not is_started and blur_rect.collidepoint(event.pos):
+    # ---------- ゲーム進行 ----------
+    def play(self, name, rounds):
+        self.game = GAME(name, rounds)
+        game, player, dealer = self.game, self.game.player, self.game.dealer
+        intro, talk, result = dealer_quote(name)
+        for line in intro:
+            self.say(line)
 
-                  is_blur = True
+        while True:
+            self.say(talk[0])
+            self.say(talk[1])
+            self.place_bet()
+            self.say(talk[2])
+            for _ in range(2):
+                player.draw_from(game.deck)
+                self.wait(600)
+                dealer.get_initial_card(game.deck)
+                self.wait(600)
+            self.wait(1000)
 
-              elif is_blur and close_rect.collidepoint(event.pos):     
-                    # 設定をチェックする
-                error_message = check_setting(
-                    setting_text,
-                    setting,
-                    DEFAULT_SETTING
-                )
-                
-                if error_message == "":
-                    is_blur = False
-                    active_input = None
-      
-                                    
-              elif is_blur:
-                    
-                  active_input = None
-                  
+            while player.get_score() < 21:
+                self.say(talk[3])
+                if not self.ask_hit():
+                    break
+                player.draw_from(game.deck)
+                self.wait(800)
 
-                  for key,rect in input_rects.items():
+            if player.get_score() <= 21:      # バーストならディーラーは引かない
+                self.say(talk[5])
+                while dealer.get_score() < 17:
+                    self.say(talk[6])
+                    dealer.get_initial_card(game.deck)
+                    self.wait(800)
+                self.say(talk[7])
+            self.say(talk[4])
 
-                      if rect.collidepoint(event.pos):
-                          active_input = key
-                          break
+            bet = player.mgmt.your_info["bet_chip"]
+            money = game.settle_round()
+            if money > bet:
+                self.say(talk[8])         # 「私は負けました」
+            elif money < bet:
+                self.say(talk[9])             # 「私が勝ちました」
+            else:
+                self.say("引き分けですな。チップはお返ししますぞ。")
 
-      # ② 背景を毎フレーム描画
-      screen.fill((0,0,0))
-      screen.blit(current_bg,current_rect)
+            if player.mgmt.your_info["chip_score"] <= 0:
+                self.say(result[0])
+                break
+            if game.current_round + 1 >= game.max_rounds:
+                self.say(result[1])
+                break
+            game.next_round()
 
-      # ③ 設定画面を表示
-      if is_blur:
+        self.reset_table()
 
-          input_rects = make_setting(
-              SCREEN_WIDTH,
-              SCREEN_HEIGHT,
-              screen.get_rect().center,
-              screen,
-              setting_text,
-              active_input,
-              error_message
-          )
+    def menu(self):
+        default = {"player_name": "player", "play_game": 3}
+        setting = default.copy()
+        texts = {k: str(v) for k, v in default.items()}
+        opened, active, error, rects = False, None, "", {}
+        while True:
+            bg, bg_rect, start, start_rect, gear, gear_rect = bg_screen(False, self.screen) \
+                if not hasattr(self, "_menu") else self._menu
+            self._menu = (bg, bg_rect, start, start_rect, gear, gear_rect)
+            close = self.back.get_rect(center=(W * 3 // 4, Y(80)))
+            for e in self.events():
+                if e.type == py.MOUSEBUTTONDOWN and e.button == 1:
+                    if opened and close.collidepoint(e.pos):
+                        error = check_setting(texts, setting, default)
+                        opened, active = bool(error), None
+                    elif opened:
+                        active = next((k for k, r in rects.items()
+                                       if r.collidepoint(e.pos)), None)
+                    elif start_rect.collidepoint(e.pos):
+                        self.play(setting["player_name"], setting["play_game"])
+                    elif gear_rect.collidepoint(e.pos):
+                        opened = True
+                elif opened and e.type in (py.KEYDOWN, py.TEXTINPUT):
+                    handle_setting_input(e, texts, active)
 
-          screen.blit(close_img,close_rect)
+            self.screen.fill(BLACK)
+            self.screen.blit(bg, bg_rect)
+            if opened:
+                rects = make_setting(W, H, (W // 2, H // 2), self.screen,
+                                     texts, active, error)
+                self.screen.blit(self.back, close)
+            else:
+                self.screen.blit(gear, gear_rect)
+                self.screen.blit(start, start_rect)
+            py.display.flip()
 
-      # ④ メニュー画面のボタン
-      if not is_started and not is_blur:
-
-          screen.blit(blur,blur_rect)
-          screen.blit(sb,sb_rect)
-
-      # ⑤ 画面更新
-      py.display.flip()
-      clock.tick(60)
 
 if __name__ == "__main__":
-    main()
+    App().menu()
