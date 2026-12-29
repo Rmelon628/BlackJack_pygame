@@ -159,7 +159,7 @@ def dealer_quote(player_name):
   ])
   main_quote = [
     "では次のゲームを開始しますぞ．",
-    "初めにいくらのチップを賭けますか？賭ける量を提示してくださいね．",
+    "初めにいくらのチップを賭けますかな？賭ける量を提示してくださいね.",
     "では，カードを配りますね．",
     f"{player_name}の方、カードを引きますか？引く場合，yを引かない場合はnを押してください．",
     "結果は...",
@@ -167,7 +167,9 @@ def dealer_quote(player_name):
     "もう一枚引きましょうか...",
     "引き終えました．それでは結果を見ていきましょう．",
     f"私は負けました.お見事です．{player_name}さん.チップを贈答しますね.",
-    f"私が勝ちました．次に期待ですぞ.{player_name}さん."
+    f"私が勝ちました．次に期待ですぞ.{player_name}さん.",
+    "引き分けですな.チップはお返ししますぞ."
+    
   ]
   result_quote = [
     f"ベットできるお金が無くなってしまいましたね．これで終了としますぞ.{player_name}さん",
@@ -451,7 +453,7 @@ class App:
             elif money < bet:
                 self.say(talk[9])             # 「私が勝ちました」
             else:
-                self.say("引き分けですな。チップはお返ししますぞ。")
+                self.say(talk[10])
 
             if player.mgmt.your_info["chip_score"] <= 0:
                 self.say(result[0])
